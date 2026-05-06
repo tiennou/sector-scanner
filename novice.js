@@ -24,9 +24,9 @@ Could be argued we don't need to provide the second type, the user can do it if 
 Therefore its in seperate json files and an optional second segment
 
 const outputFormat1 = {
-	room1Name:{ [novice/respawnArea]:timestampX },
-	room2Name:{ [novice/respawnArea]:timestampY },
-	room3Name:{ [novice/respawnArea]:timestampZ }
+	room1Name:{ [novice/respawnArea/scheduled]:timestampX },
+	room2Name:{ [novice/respawnArea/scheduled]:timestampY },
+	room3Name:{ [novice/respawnArea/scheduled]:timestampZ }
 };
 
 const outputFormat2 = {
@@ -36,6 +36,9 @@ const outputFormat2 = {
 	},
 	respawnArea:{
 		timestamp3: [room7Name, room8Name, room9Name]
+	},
+	scheduled:{
+		timestamp4: [room10Name]
 	}
 };
 */
@@ -82,38 +85,40 @@ run().catch(console.error)
 function parseZones(data)
 {
 	let nnRooms={};
-	let areas={novice:{},respawnArea:{}};
+	let areas={novice:{},respawnArea:{},scheduled:{}};
 	const nowDate=Date.now();
 
-	for (let roomName in data)
-	{
-		let roomData=data[roomName];
+	for (let roomName in data) {
+		let roomData = data[roomName];
 		// only want normal rooms, ignore "out of borders"
-		// and one of the types of respawn is in the future
-		if (roomData.status=="normal" && (roomData.novice>nowDate || roomData.respawnArea>nowDate))
-		{
-			// select which it is and get the value
-			let key="respawnArea";
-			if (roomData.novice>nowDate)
-			{
-				key="novice";
-			}
-			const value=roomData[key];
+    if (roomData.status !== "normal") continue;
+  
+    let key, value;
+    if (roomData.novice > nowDate) {
+      key = "novice"
+      value = roomData.novice
+    } else if (roomData.respawnArea > nowDate) {
+      key = "respawnArea"
+      value = roomData.respawnArea
+    } else if (roomData.hardSign && roomData.hardSign.endDatetime > nowDate) {
+      key = "scheduled"
+      value = roomData.hardSign.endDatetime
+    }
+    else continue;
 
-			// add to the basic map
-			nnRooms[roomName]={};
-			nnRooms[roomName][key]=value;
+    // add to the basic map
+    nnRooms[roomName] = {};
+    nnRooms[roomName][key] = value;
 
-			// and add to an area map
-			if (!areas[key][value]) // create the area if it doesn't exist yet
-			{
-				areas[key][value]=[];
-			}
-			areas[key][value].push(roomName);
-		}
+    // and add to an area map
+    if (!areas[key][value]) {
+      // create the area if it doesn't exist yet
+      areas[key][value] = [];
+    }
+    areas[key][value].push(roomName);
 	}
 
-	console.log("Rooms:",Object.keys(nnRooms).length,"Novice areas:",Object.keys(areas.novice).length,"Respawn areas:",Object.keys(areas.respawnArea).length);
+	console.log("Rooms:",Object.keys(nnRooms).length,"Novice areas:",Object.keys(areas.novice).length,"Respawn areas:",Object.keys(areas.respawnArea).length,"Scheduled areas:",Object.keys(areas.scheduled).length);
 	let asStringR= JSON.stringify(nnRooms);
 	//console.log(JSON.stringify(nnRooms, null, 2));
 	if (asStringR.length>100000)
