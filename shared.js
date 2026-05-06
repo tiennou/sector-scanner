@@ -1,6 +1,7 @@
 
 const yaml = require('yaml');
 const ScreepsAPI = require('screeps-api')
+const { spawn } = require('child_process');
 const fs = require('fs').promises
 const path = require('path');
 
@@ -67,6 +68,50 @@ async function loadConfig(file) {
   }
 }
 
+function formatDuration(milliseconds) {
+  const totalSeconds = Math.round(milliseconds / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const secondsWithoutDays = totalSeconds % 86400;
+  const hours = Math.floor(secondsWithoutDays / 3600);
+  const minutes = Math.floor((secondsWithoutDays % 3600) / 60);
+  const seconds = secondsWithoutDays % 60;
+
+  const paddedHours = String(hours).padStart(2, "0");
+  const paddedMinutes = String(minutes).padStart(2, "0");
+  const paddedSeconds = String(seconds).padStart(2, "0");
+  const formattedDuration = `${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
+
+  if (days === 0) {
+    return formattedDuration;
+  }
+
+  const dayLabel = days === 1 ? "day" : "days";
+  return `${days} ${dayLabel}, ${formattedDuration}`;
+}
+
+function runScript(scriptName) {
+  return new Promise((resolve, reject) => {
+    const child = spawn("node", [scriptName], { stdio: "inherit" });
+
+    child.on("error", reject);
+    child.on("exit", (code, signal) => {
+      if (code === 0) {
+        resolve();
+        return;
+      }
+
+      if (signal) {
+        reject(new Error(`${scriptName} terminated by signal ${signal}`));
+        return;
+      }
+
+      reject(new Error(`${scriptName} exited with code ${code}`));
+    });
+  });
+}
+
 module.exports = {
   getConfig,
+  formatDuration,
+  runScript,
 }

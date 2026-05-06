@@ -4,12 +4,15 @@
   "main": "index.js",
   "license": "MIT",
   "dependencies": {
+    "node-cron": "^3.0.3",
     "screeps-api": "^1.8.1",
     "yaml": "^2.8.0"
   },
   "scripts": {
     "start": "node index.js",
-    "scan": "node index.js",
-    "refine": "node refine.js"
+    "run": "node run.js",
+    "scan": "node scanner.js",
+    "refine": "node refine.js",
+    "novice": "node novice.js"
   }
 }

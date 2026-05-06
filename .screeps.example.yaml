@@ -10,3 +10,6 @@ configs:
   sector-scanner:
     server: loan
     output-dir: data
+    schedule-cron: "0 3 */2 * *"
+    heartbeat-cron: "0 * * * *"
+    schedule-min-gap-hours: 24
