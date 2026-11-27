@@ -10,6 +10,7 @@ configs:
   sector-scanner:
     server: loan
     output-dir: data
-    schedule-cron: "0 3 */2 * *"
+    # Portal decay lasts 30,000 ticks, so a 48h scan can miss the whole window.
+    schedule-cron: "0 3,15 * * *"
     heartbeat-cron: "0 * * * *"
-    schedule-min-gap-hours: 24
+    schedule-min-gap-hours: 6

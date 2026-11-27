@@ -3,9 +3,9 @@ const fs = require('fs').promises;
 const path = require('path');
 const { getConfig, formatDuration, runScript } = require('./shared');
 
-const DEFAULT_SCAN_CRON_EXPRESSION = '0 3 */2 * *';
+const DEFAULT_SCAN_CRON_EXPRESSION = '0 3,15 * * *';
 const DEFAULT_HEARTBEAT_CRON_EXPRESSION = '0 * * * *';
-const DEFAULT_SCHEDULED_SCAN_MIN_GAP_HOURS = 24;
+const DEFAULT_SCHEDULED_SCAN_MIN_GAP_HOURS = 6;
 const STATE_FILE_PATH = process.env.SCANNER_STATE_FILE ?? '/app/data/.scanner-state.json';
 
 let scanCronExpression = DEFAULT_SCAN_CRON_EXPRESSION;

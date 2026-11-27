@@ -33,15 +33,24 @@ async function run() {
           shard: toShard = shard,
           room: toRoom
         },
-        unstableDate
+        unstableDate,
+        decayTime
       } = portal
       if(!fromRoom.match(ROOM_REGEX) || !toRoom.match(ROOM_REGEX)) {
         continue
       }
       const key = `${fromRoom} ${toShard} ${toRoom}`
+      // [room, shard, room, unstableDate?] or [room, shard, room, null, decayTime]
+      // A decay tick must not occupy the timestamp slot.
       const rec = [fromRoom, toShard, toRoom]
-      if (unstableDate) {
+      if (typeof unstableDate === 'number') {
         rec.push(unstableDate)
+      }
+      if (typeof decayTime === 'number') {
+        if (rec.length === 3) {
+          rec.push(null)
+        }
+        rec.push(decayTime)
       }
       map.set(key, rec)
     }
